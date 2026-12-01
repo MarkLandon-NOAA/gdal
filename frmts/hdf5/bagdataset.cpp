@@ -1742,7 +1742,10 @@ CPLErr BAGInterpolatedBand::IReadBlock(int nBlockXOff, int nBlockYOff,
 
     // Maximum distance of candidate source nodes to the point to be
     // interpolated
-    const double dfMaxDistance = 0.5 * std::max(dfLowResResX, dfLowResResY);
+    // Base supergrid resolution and search radius bounds
+    const double dfBaseRes = std::max(dfLowResResX, dfLowResResY);
+    const double dfDefaultMaxDistance = 0.5 * dfBaseRes;
+    const double dfExpandedMaxDistance = 1.42 * dfBaseRes;
 
     for (int y = 0; y < nReqCountY; ++y)
     {
@@ -1778,6 +1781,10 @@ CPLErr BAGInterpolatedBand::IReadBlock(int nBlockXOff, int nBlockYOff,
             {
                 continue;
             }
+            const double dfMaxDistance =
+                (static_cast<double>(gridRes) > 0.35 * dfBaseRes)
+                    ? dfExpandedMaxDistance
+                    : dfDefaultMaxDistance;
 
             // (dfMinRefinedX, dfMinRefinedY) is the georeferenced coordinate
             // of the bottom-left corner of the refinement grid
